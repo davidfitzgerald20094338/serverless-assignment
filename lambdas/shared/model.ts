@@ -6,6 +6,10 @@
 //   Role:  m#movieID | a#actorID
 export const movieKey = (movieId: number) => `m#${movieId}`;
 export const actorKey = (actorId: number) => `a#${actorId}`;
+export const roleItemKey = (movieId: number, actorId: number) => ({
+  PK: movieKey(movieId),
+  SK: actorKey(actorId),
+});
 
 export interface Movie {
   movieId: number;

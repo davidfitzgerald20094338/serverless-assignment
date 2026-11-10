@@ -3,8 +3,8 @@ import { GetCommand } from "@aws-sdk/lib-dynamodb";
 import {
   actorKey,
   ddb,
-  movieKey,
   parseId,
+  roleItemKey,
   tableName,
   toActor,
 } from "../shared/db";
@@ -43,7 +43,7 @@ export const handler = async (
       const roleResult = await ddb.send(
         new GetCommand({
           TableName: tableName,
-          Key: { PK: movieKey(movieId), SK: actorKey(actorId) },
+                    Key: roleItemKey(movieId, actorId),
         })
       );
       if (roleResult.Item) {
