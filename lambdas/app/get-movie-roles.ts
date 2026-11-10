@@ -3,6 +3,7 @@ import { GetCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 import {
   actorKey,
   ddb,
+  isMovieItem,
   isRoleItem,
   movieKey,
   parseId,
@@ -35,8 +36,12 @@ export const handler = async (
           Key: { PK: movieKey(movieId), SK: actorKey(actorId) },
         })
       );
-      const roles = roleResult.Item ? [toRole(roleResult.Item)] : [];
-      return response(200, { data: roles });
+      if (!roleResult.Item) {
+        return response(404, {
+          message: `Actor ${actorId} has no role in movie ${movieId}`,
+        });
+      }
+      return response(200, { data: [toRole(roleResult.Item)] });
     }
 
     const queryResult = await ddb.send(
@@ -44,17 +49,16 @@ export const handler = async (
         TableName: tableName,
         KeyConditionExpression: "PK = :pk",
         ExpressionAttributeValues: { ":pk": movieKey(movieId) },
-        // ExclusiveStartKey: lastKey,
       })
     );
 
     const resultItems = queryResult.Items ?? [];
+    if (!resultItems.some(isMovieItem)) {
+      return response(404, { message: `Movie ${movieId} not found` });
+    }
     return response(200, { data: resultItems.filter(isRoleItem).map(toRole) });
   } catch (err) {
     console.error("DynamoDB error:", err);
-    return response(500, {
-      message: "Internal server error",
-      error: err,
-    });
+    return response(500, { message: "Internal server error" });
   }
 };
